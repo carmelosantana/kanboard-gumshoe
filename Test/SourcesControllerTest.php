@@ -194,6 +194,7 @@ final class SourcesControllerTest extends Base
     public function testOverviewAndCoverageRenderWithContextualEscaping(): void
     {
         $this->pdo->exec('UPDATE gumshoe_settings SET project_id = '.$this->privateProject);
+        $this->pdo->exec("INSERT INTO gumshoe_owners (watch_id, login, kind) VALUES (1, 'twigphp', 'org')");
         $this->pdo->exec("INSERT INTO gumshoe_findings (group_id, ecosystem, package, priority) VALUES (1, 'Packagist', 'symfony/console', 'urgent')");
         $this->pdo->exec("INSERT INTO gumshoe_lockfiles (repo_id, path_hash, path, blob_sha, kind, status, parser_version)
             VALUES (1, 'hash', 'composer.lock', 'blob', 'composer', 'ok', 1)");
@@ -210,6 +211,9 @@ final class SourcesControllerTest extends Base
             self::assertStringContainsString($label, $this->html);
         }
         $xpath = $this->xpath();
+        self::assertSame('Token settings for symfony', $xpath->evaluate('string(//li/a[@href="#gumshoe-owner-1"])'));
+        self::assertSame('Token settings for twigphp', $xpath->evaluate('string(//li/a[@href="#gumshoe-owner-3"])'));
+        self::assertSame(0.0, $xpath->evaluate('count(//a[@href="#gumshoe-owner-2"])'));
         self::assertSame(0.0, $xpath->evaluate('count(//input[contains(@name,"token_ref")])'));
         self::assertStringContainsString('project_id='.$this->privateProject, $xpath->evaluate('string(//a[contains(.,"Open findings")]/@href)'));
         $row = '//tr[@data-repo]';

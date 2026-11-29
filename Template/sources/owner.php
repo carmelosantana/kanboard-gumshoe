@@ -4,7 +4,7 @@ $id = (int) $owner['id'];
 $ref = $owner['token_ref'] ?? '';
 $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoController::class);
 ?>
-<section class="panel" data-slot="settings-section" id="gumshoe-owner-<?= $id ?>">
+<section data-slot="settings-section" id="gumshoe-owner-<?= $id ?>">
     <header><h3><?= $e($owner['login']) ?></h3></header>
     <div data-part="body">
         <div data-slot="setting" data-kind="toggle" data-width="xs">
@@ -40,7 +40,7 @@ $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoContro
                 </div>
             </div>
         <?php endif ?>
-        <details class="gumshoe-owner" data-owner-status="<?= $e($owner['status']) ?>" open>
+        <details class="gumshoe-owner" data-owner-repos open>
             <summary>
                 <span data-slot="pill"><?= t('Token %s', t($owner['status'])) ?></span>
                 <span><?= t('%d of %d watched', $owner['watched'], count($owner['repos'])) ?></span>
@@ -48,7 +48,19 @@ $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoContro
             <?php if ($owner['repos'] === []): ?>
                 <p><?= t('No repositories discovered.') ?></p>
             <?php else: ?>
+                <div class="gumshoe-controls" data-slot="toolbar">
+                    <input type="search" data-slot="toolbar-search" data-repo-search aria-label="<?= t('Filter repositories') ?>" placeholder="<?= t('Filter repos…') ?>">
+                    <select data-slot="control" data-repo-filter aria-label="<?= t('Watch filter') ?>">
+                        <?php foreach (['all' => 'All', 'watching' => 'Watching', 'not-watching' => 'Not watching', 'pin' => 'Pinned', 'exclude' => 'Excluded'] as $key => $label): ?>
+                            <option value="<?= $key ?>"><?= t($label) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                    <span data-no-results role="status" hidden><?= t('No repositories match.') ?></span>
+                </div>
                 <table class="table-striped">
+                    <caption id="gumshoe-watch-mode-<?= $id ?>-desc" class="form-help" data-part="desc">
+                        <?= t('Pin to keep watching, use Auto to follow the watch rules, or exclude from scans.') ?>
+                    </caption>
                     <thead><tr><th scope="col"><?= t('Repository') ?></th><th scope="col"><?= t('Coverage') ?></th><th scope="col"><?= t('Watch mode') ?></th></tr></thead>
                     <tbody>
                         <?php foreach ($owner['repos'] as $repo): ?>
@@ -84,20 +96,12 @@ $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoContro
                                     <?php endforeach ?>
                                 </td>
                                 <td>
-                                    <div data-slot="setting" data-width="sm">
-                                        <label for="<?= $modeId ?>"><?= t('Watch mode') ?></label>
-                                        <p id="<?= $modeId ?>-desc" class="form-help" data-part="desc">
-                                            <?= t('Pin to keep watching, use Auto to follow the watch rules, or exclude from scans.') ?>
-                                        </p>
-                                        <div data-part="control">
-                                            <select data-slot="control" id="<?= $modeId ?>" name="repos[<?= (int) $repo['id'] ?>]"
-                                                    aria-label="<?= t('Watch mode for %s', $fullName) ?>" aria-describedby="<?= $modeId ?>-desc">
-                                                <?php foreach (['pin' => 'Pin', 'auto' => 'Auto', 'exclude' => 'Exclude'] as $mode => $label): ?>
-                                                    <option value="<?= $mode ?>" <?= $repo['mode'] === $mode ? 'selected' : '' ?>><?= t($label) ?></option>
-                                                <?php endforeach ?>
-                                            </select>
-                                        </div>
-                                    </div>
+                                    <select id="<?= $modeId ?>" name="repos[<?= (int) $repo['id'] ?>]"
+                                            aria-label="<?= t('Watch mode for %s', $fullName) ?>" aria-describedby="gumshoe-watch-mode-<?= $id ?>-desc">
+                                        <?php foreach (['pin' => 'Pin', 'auto' => 'Auto', 'exclude' => 'Exclude'] as $mode => $label): ?>
+                                            <option value="<?= $mode ?>" <?= $repo['mode'] === $mode ? 'selected' : '' ?>><?= t($label) ?></option>
+                                        <?php endforeach ?>
+                                    </select>
                                 </td>
                             </tr>
                         <?php endforeach ?>

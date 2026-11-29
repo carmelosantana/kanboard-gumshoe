@@ -1,59 +1,60 @@
 KB.component('gumshoe-sources', function (form) {
     this.render = function () {
-        var search = form.querySelector('[data-repo-search]');
-        var filter = form.querySelector('[data-repo-filter]');
         var project = form.querySelector('#gumshoe-project');
-        var noResults = form.querySelector('[data-no-results]');
+        var warning = form.querySelector('[data-public-board-warning]');
         var initial = new Map(new FormData(form));
-        var owners = Array.from(form.querySelectorAll('[data-owner-status]')).map(function (owner) {
-            return {
-                element: owner,
-                rows: Array.from(owner.querySelectorAll('[data-repo]')).map(function (row) {
-                    return {element: row, data: JSON.parse(row.dataset.repo)};
-                })
-            };
+
+        function updateBoardWarning() {
+            warning.hidden = project.selectedOptions[0]?.dataset.public !== '1';
+        }
+
+        project.addEventListener('change', updateBoardWarning);
+        form.addEventListener('reset', function () {
+            setTimeout(updateBoardWarning, 0);
         });
 
-        function applyFilter(needsToken) {
-            var query = search.value.trim().toLowerCase();
-            var mode = filter.value;
-            var filtering = query !== '' || mode !== 'all';
-            var anyMatch = false;
-            owners.forEach(function (owner) {
-                var matching = false;
-                owner.rows.forEach(function (row) {
+        form.querySelectorAll('[data-owner-repos]').forEach(function (owner) {
+            var search = owner.querySelector('[data-repo-search]');
+            if (!search) return;
+
+            var filter = owner.querySelector('[data-repo-filter]');
+            var noResults = owner.querySelector('[data-no-results]');
+            var rows = Array.from(owner.querySelectorAll('[data-repo]'), function (row) {
+                return {element: row, data: JSON.parse(row.dataset.repo)};
+            });
+
+            function applyFilter() {
+                var query = search.value.trim().toLowerCase();
+                var mode = filter.value;
+                var anyMatch = false;
+                rows.forEach(function (row) {
                     var repo = row.data;
                     var matchesMode = mode === 'all' || (mode === 'watching' && repo.watched)
                         || (mode === 'not-watching' && !repo.watched) || repo.mode === mode;
                     var visible = matchesMode && repo.name.toLowerCase().includes(query);
                     row.element.hidden = !visible;
-                    matching = matching || visible;
+                    anyMatch = anyMatch || visible;
                 });
-                owner.element.hidden = filtering && !matching;
-                if (needsToken) {
-                    owner.element.open = owner.element.dataset.ownerStatus !== 'ok';
-                } else if (filtering) {
-                    owner.element.open = matching;
-                }
-                anyMatch = anyMatch || matching;
-            });
-            noResults.hidden = !filtering || anyMatch;
-        }
+                noResults.hidden = anyMatch;
+            }
 
-        search.addEventListener('input', function () { applyFilter(false); });
-        filter.addEventListener('change', function () { applyFilter(false); });
-        project.addEventListener('change', function () {
-            form.querySelector('#gumshoe-public-board').hidden = project.selectedOptions[0].dataset.public !== '1';
+            search.addEventListener('input', applyFilter);
+            filter.addEventListener('change', applyFilter);
+            form.addEventListener('reset', function () {
+                setTimeout(applyFilter, 0);
+            });
         });
 
-        var tokenLink = document.querySelector('.gumshoe-sources [data-needs-token]');
-        if (tokenLink) {
-            tokenLink.addEventListener('click', function () {
-                search.value = '';
-                filter.value = 'all';
-                applyFilter(true);
+        var page = form.closest('[data-slot="settings-page"]');
+        page.querySelectorAll('[data-token-owner-link]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                var sectionLink = page.querySelector('[data-slot="settings-index"] a[href="' + link.hash + '"]');
+                if (sectionLink) {
+                    event.preventDefault();
+                    sectionLink.click();
+                }
             });
-        }
+        });
 
         form.addEventListener('formdata', function (event) {
             initial.forEach(function (value, name) {

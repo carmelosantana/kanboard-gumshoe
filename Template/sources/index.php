@@ -16,16 +16,14 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
                     <span data-slot="pill"><?= $count ?> <?= $e(t($status)) ?></span>
                 <?php endforeach ?>
                 <?php if ($tokens['ok'] < array_sum($tokens)): ?>
-                    <details>
-                        <summary data-needs-token><?= t('Show owners needing a token') ?></summary>
-                        <ul>
-                            <?php foreach ($owners as $owner): ?>
-                                <?php if ($owner['status'] !== 'ok'): ?>
-                                    <li><?= $e($owner['login']) ?></li>
-                                <?php endif ?>
-                            <?php endforeach ?>
-                        </ul>
-                    </details>
+                    <p><?= t('Show owners needing a token') ?></p>
+                    <ul>
+                        <?php foreach ($owners as $owner): ?>
+                            <?php if ($owner['status'] !== 'ok'): ?>
+                                <li><a href="#gumshoe-owner-<?= (int) $owner['id'] ?>" data-token-owner-link><?= t('Token settings for %s', $owner['login']) ?></a></li>
+                            <?php endif ?>
+                        <?php endforeach ?>
+                    </ul>
                 <?php endif ?>
             </div>
             <div class="panel">
@@ -50,7 +48,7 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
     <form method="post" action="<?= $url('review') ?>" class="js-gumshoe-sources" data-settings-form>
         <?= $this->form->csrf() ?>
         <input type="hidden" name="revision" value="<?= (int) $settings['revision'] ?>">
-        <section id="gumshoe-scanning" class="panel" data-slot="settings-section">
+        <section id="gumshoe-scanning" data-slot="settings-section">
             <header><h3><?= t('Scanning') ?></h3></header>
             <div data-part="body">
                 <?php
@@ -77,7 +75,7 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
             </div>
         </section>
 
-        <section id="gumshoe-findings" class="panel" data-slot="settings-section">
+        <section id="gumshoe-findings" data-slot="settings-section">
             <header><h3><?= t('Findings') ?></h3></header>
             <div data-part="body">
                 <div data-slot="setting" data-width="md">
@@ -94,7 +92,8 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
                                 </option>
                             <?php endforeach ?>
                         </select>
-                        <p id="gumshoe-public-board" data-slot="callout" data-tone="warning" role="status" <?= $warning === null ? 'hidden' : '' ?>>
+                        <p id="gumshoe-public-board" data-public-board-warning data-slot="callout" data-tone="warning" role="status"
+                           <?= $warning === null ? 'hidden' : '' ?>>
                             <?= t('The findings board is public; Gumshoe will not write private repo names to it.') ?>
                         </p>
                     </div>
@@ -128,22 +127,12 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
             </div>
         </section>
 
-        <div class="gumshoe-controls" data-slot="toolbar">
-            <input type="search" data-slot="toolbar-search" data-repo-search aria-label="<?= t('Filter repositories') ?>" placeholder="<?= t('Filter repos…') ?>">
-            <select data-slot="control" data-repo-filter aria-label="<?= t('Watch filter') ?>">
-                <?php foreach (['all' => 'All', 'watching' => 'Watching', 'not-watching' => 'Not watching', 'pin' => 'Pinned', 'exclude' => 'Excluded'] as $key => $label): ?>
-                    <option value="<?= $key ?>"><?= t($label) ?></option>
-                <?php endforeach ?>
-            </select>
-            <span data-no-results role="status" hidden><?= t('No repositories match.') ?></span>
-        </div>
-
         <?php foreach ($owners as $owner): ?>
             <?= $this->render('Gumshoe:sources/owner', ['owner' => $owner, 'vaultAvailable' => $vault !== null,
                 'ownerUrl' => $url('owner')]) ?>
         <?php endforeach ?>
 
-        <section id="gumshoe-import-pins" class="panel" data-slot="settings-section">
+        <section id="gumshoe-import-pins" data-slot="settings-section">
             <header><h3><?= t('Import pins') ?></h3></header>
             <div data-part="body">
                 <div data-slot="setting" data-kind="list" data-width="full">
