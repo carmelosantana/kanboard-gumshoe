@@ -2,22 +2,22 @@
 $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <section>
-    <div class="page-header"><h2>Run log</h2></div>
+    <div class="page-header"><h2><?= t('Run log') ?></h2></div>
     <?php if ($runs === []): ?>
-        <div data-slot="empty"><p>No runs recorded.</p></div>
+        <div data-slot="empty"><p><?= t('No runs recorded.') ?></p></div>
     <?php else: ?>
         <table class="table-striped">
             <thead>
                 <tr>
-                    <th scope="col">Run</th>
-                    <th scope="col">Started</th>
-                    <th scope="col">Job</th>
-                    <th scope="col">Trigger</th>
-                    <th scope="col">Phase</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Counts</th>
-                    <th scope="col">Retry at</th>
-                    <th scope="col">Exception class</th>
+                    <th scope="col"><?= t('Run') ?></th>
+                    <th scope="col"><?= t('Started') ?></th>
+                    <th scope="col"><?= t('Job') ?></th>
+                    <th scope="col"><?= t('Trigger') ?></th>
+                    <th scope="col"><?= t('Phase') ?></th>
+                    <th scope="col"><?= t('Status') ?></th>
+                    <th scope="col"><?= t('Counts') ?></th>
+                    <th scope="col"><?= t('Retry at') ?></th>
+                    <th scope="col"><?= t('Exception class') ?></th>
                 </tr>
             </thead>
             <tbody>

@@ -7,29 +7,29 @@ $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoContro
 <details class="panel gumshoe-owner" data-owner-status="<?= $e($owner['status']) ?>" <?= $first ? 'open' : '' ?>>
     <summary>
         <strong><?= $e($owner['login']) ?></strong>
-        <span data-slot="pill">Token <?= $e($owner['status']) ?></span>
-        <span><?= $owner['watched'] ?> of <?= count($owner['repos']) ?> watched</span>
+        <span data-slot="pill"><?= t('Token %s', t($owner['status'])) ?></span>
+        <span><?= t('%d of %d watched', $owner['watched'], count($owner['repos'])) ?></span>
     </summary>
     <label>
         <input type="hidden" name="owners[<?= $id ?>][enabled]" value="0">
         <input type="checkbox" name="owners[<?= $id ?>][enabled]" value="1" <?= $owner['enabled'] ? 'checked' : '' ?>>
-        Watch <?= $e($owner['login']) ?>
+        <?= t('Watch %s', $owner['login']) ?>
     </label>
     <?php if ($vaultAvailable): ?>
-        <label for="gumshoe-ref-<?= $id ?>">Vault token reference</label>
+        <label for="gumshoe-ref-<?= $id ?>"><?= t('Vault token reference') ?></label>
         <input type="text" id="gumshoe-ref-<?= $id ?>" data-slot="control" name="owners[<?= $id ?>][token_ref]"
-               placeholder="vault://17/token" autocomplete="off"
+               placeholder="<?= t('vault://17/token') ?>" autocomplete="off"
                value="<?= preg_match('~\Avault://[1-9][0-9]{0,17}/token\z~', $ref) === 1 ? $e($ref) : '' ?>">
         <?php if ($owner['refStatus'] !== null): ?>
-            <span data-slot="pill">Vault <?= $e($owner['refStatus']) ?></span>
+            <span data-slot="pill"><?= t('Vault %s', t($owner['refStatus'])) ?></span>
         <?php endif ?>
-        <button class="btn" type="submit" name="owner_id" value="<?= $id ?>" formaction="<?= $ownerUrl ?>">Review owner settings</button>
+        <button class="btn" type="submit" name="owner_id" value="<?= $id ?>" formaction="<?= $ownerUrl ?>"><?= t('Review owner settings') ?></button>
     <?php endif ?>
     <?php if ($owner['repos'] === []): ?>
-        <p>No repositories discovered.</p>
+        <p><?= t('No repositories discovered.') ?></p>
     <?php else: ?>
         <table class="table-striped">
-            <thead><tr><th scope="col">Repository</th><th scope="col">Coverage</th><th scope="col">Watch mode</th></tr></thead>
+            <thead><tr><th scope="col"><?= t('Repository') ?></th><th scope="col"><?= t('Coverage') ?></th><th scope="col"><?= t('Watch mode') ?></th></tr></thead>
             <tbody>
                 <?php foreach ($owner['repos'] as $repo): ?>
                     <?php
@@ -47,23 +47,25 @@ $repoPageAvailable = class_exists(\Kanboard\Plugin\Gumshoe\Controller\RepoContro
                                     <?= $e($repo['name']) ?>
                                 <?php endif ?>
                             </strong>
-                            <?= $repo['private'] ? '<span data-slot="pill">Private</span>' : '' ?>
-                            <br><?= $e($repo['reason']) ?>
+                            <?php if ($repo['private']): ?>
+                                <span data-slot="pill"><?= t('Private') ?></span>
+                            <?php endif ?>
+                            <br><?= $e(t($repo['reason'])) ?>
                         </td>
                         <td>
                             <?php if ($repo['outcome'] !== null): ?>
-                                <span data-slot="pill"><?= $e($repo['outcome']) ?></span>
+                                <span data-slot="pill"><?= $e(t($repo['outcome'])) ?></span>
                             <?php endif ?>
                             <?php foreach ($repo['gaps'] as $verdict => $count): ?>
                                 <?php if ($count > 0): ?>
-                                    <span data-slot="pill"><?= $count ?> <?= $e($verdict) ?></span>
+                                    <span data-slot="pill"><?= $count ?> <?= $e(t($verdict)) ?></span>
                                 <?php endif ?>
                             <?php endforeach ?>
                         </td>
                         <td>
-                            <select data-slot="control" name="repos[<?= (int) $repo['id'] ?>]" aria-label="Watch mode for <?= $e($fullName) ?>">
+                            <select data-slot="control" name="repos[<?= (int) $repo['id'] ?>]" aria-label="<?= t('Watch mode for %s', $fullName) ?>">
                                 <?php foreach (['pin' => 'Pin', 'auto' => 'Auto', 'exclude' => 'Exclude'] as $mode => $label): ?>
-                                    <option value="<?= $mode ?>" <?= $repo['mode'] === $mode ? 'selected' : '' ?>><?= $label ?></option>
+                                    <option value="<?= $mode ?>" <?= $repo['mode'] === $mode ? 'selected' : '' ?>><?= t($label) ?></option>
                                 <?php endforeach ?>
                             </select>
                         </td>

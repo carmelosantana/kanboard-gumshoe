@@ -4,15 +4,15 @@ $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_Q
 <section id="gumshoe-repo">
     <div class="page-header"><h2><?= $e($repo['login'].'/'.$repo['name']) ?></h2></div>
     <dl>
-        <dt>Scan outcome</dt>
-        <dd><span data-slot="pill"><?= $e($repo['outcome'] ?? 'Not scanned') ?></span></dd>
-        <dt>Last complete scan</dt>
-        <dd><?= $repo['last_complete_at'] === null ? 'Never' : $e($this->dt->datetime($repo['last_complete_at'])) ?></dd>
+        <dt><?= t('Scan outcome') ?></dt>
+        <dd><span data-slot="pill"><?= $e(t($repo['outcome'] ?? 'Not scanned')) ?></span></dd>
+        <dt><?= t('Last complete scan') ?></dt>
+        <dd><?= $repo['last_complete_at'] === null ? t('Never') : $e($this->dt->datetime($repo['last_complete_at'])) ?></dd>
     </dl>
 
-    <h3>Dependencies by ecosystem</h3>
+    <h3><?= t('Dependencies by ecosystem') ?></h3>
     <?php if ($dependencyCounts === []): ?>
-        <div data-slot="empty"><p>No dependencies recorded.</p></div>
+        <div data-slot="empty"><p><?= t('No dependencies recorded.') ?></p></div>
     <?php else: ?>
         <ul>
             <?php foreach ($dependencyCounts as $ecosystem => $count): ?>
@@ -21,19 +21,19 @@ $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_Q
         </ul>
     <?php endif ?>
 
-    <h3>Coverage gaps</h3>
+    <h3><?= t('Coverage gaps') ?></h3>
     <ul>
         <?php foreach ($gaps as $verdict => $count): ?>
-            <li><?= $e($verdict) ?> <?= $count ?></li>
+            <li><?= $e(t($verdict)) ?> <?= $count ?></li>
         <?php endforeach ?>
     </ul>
 
     <?php if ($lockfiles === []): ?>
-        <div data-slot="empty"><p>No lockfiles recorded.</p></div>
+        <div data-slot="empty"><p><?= t('No lockfiles recorded.') ?></p></div>
     <?php else: ?>
         <table class="table-striped">
-            <caption>Lockfiles</caption>
-            <thead><tr><th scope="col">Path</th><th scope="col">Status</th></tr></thead>
+            <caption><?= t('Lockfiles') ?></caption>
+            <thead><tr><th scope="col"><?= t('Path') ?></th><th scope="col"><?= t('Status') ?></th></tr></thead>
             <tbody>
                 <?php foreach ($lockfiles as $file): ?>
                     <tr>
@@ -46,19 +46,19 @@ $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_Q
     <?php endif ?>
 
     <?php if ($changes === []): ?>
-        <div data-slot="empty"><p>No dependency changes recorded.</p></div>
+        <div data-slot="empty"><p><?= t('No dependency changes recorded.') ?></p></div>
     <?php else: ?>
         <table class="table-striped">
-            <caption>Recent dependency changes</caption>
+            <caption><?= t('Recent dependency changes') ?></caption>
             <thead>
                 <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Change</th>
-                    <th scope="col">Ecosystem</th>
-                    <th scope="col">Package</th>
-                    <th scope="col">From version</th>
-                    <th scope="col">To version</th>
-                    <th scope="col">Path</th>
+                    <th scope="col"><?= t('Date') ?></th>
+                    <th scope="col"><?= t('Change') ?></th>
+                    <th scope="col"><?= t('Ecosystem') ?></th>
+                    <th scope="col"><?= t('Package') ?></th>
+                    <th scope="col"><?= t('From version') ?></th>
+                    <th scope="col"><?= t('To version') ?></th>
+                    <th scope="col"><?= t('Path') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -75,18 +75,18 @@ $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_Q
     <?php endif ?>
 
     <?php if ($findings === []): ?>
-        <div data-slot="empty"><p>No open findings for this repository.</p></div>
+        <div data-slot="empty"><p><?= t('No open findings for this repository.') ?></p></div>
     <?php else: ?>
         <table class="table-striped">
-            <caption>Open findings</caption>
+            <caption><?= t('Open findings') ?></caption>
             <thead>
                 <tr>
-                    <th scope="col">Advisory</th>
-                    <th scope="col">Ecosystem</th>
-                    <th scope="col">Package</th>
-                    <th scope="col">Priority</th>
-                    <th scope="col">Repo state</th>
-                    <th scope="col">Task</th>
+                    <th scope="col"><?= t('Advisory') ?></th>
+                    <th scope="col"><?= t('Ecosystem') ?></th>
+                    <th scope="col"><?= t('Package') ?></th>
+                    <th scope="col"><?= t('Priority') ?></th>
+                    <th scope="col"><?= t('Repo state') ?></th>
+                    <th scope="col"><?= t('Task') ?></th>
                 </tr>
             </thead>
             <tbody>

@@ -1,18 +1,18 @@
 <?php
 $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$back = $this->url->link(isset($error) ? 'Back to Sources' : 'Cancel', 'SourcesController', 'index', ['plugin' => 'Gumshoe']);
+$back = $this->url->link(isset($error) ? t('Back to Sources') : t('Cancel'), 'SourcesController', 'index', ['plugin' => 'Gumshoe']);
 ?>
 <section class="gumshoe-sources">
-    <div class="page-header"><h2>Review Sources</h2></div>
+    <div class="page-header"><h2><?= t('Review Sources') ?></h2></div>
     <?php if (isset($error)): ?>
         <p data-slot="callout" data-tone="error" role="alert"><?= $e($error) ?></p>
         <p><?= $back ?></p>
     <?php else: ?>
         <?php if ($stale): ?>
-            <p data-slot="callout" data-tone="warning" role="alert">Sources changed since this form was opened. Review your changes against the current settings before saving.</p>
+            <p data-slot="callout" data-tone="warning" role="alert"><?= t('Sources changed since this form was opened. Review your changes against the current settings before saving.') ?></p>
         <?php endif ?>
         <?php if ($unknown !== []): ?>
-            <h3>Unknown repositories</h3>
+            <h3><?= t('Unknown repositories') ?></h3>
             <ul>
                 <?php foreach ($unknown as $name): ?>
                     <li><?= $e($name) ?></li>
@@ -20,7 +20,7 @@ $back = $this->url->link(isset($error) ? 'Back to Sources' : 'Cancel', 'SourcesC
             </ul>
         <?php endif ?>
         <?php if ($changes['settings'] !== [] || $ownerChanges !== [] || $references !== [] || $repoChanges !== []): ?>
-            <h3>Settings changes</h3>
+            <h3><?= t('Settings changes') ?></h3>
             <ul>
                 <?php
                 $labels = ['scanning' => 'Scanning', 'hourly' => 'Hourly recheck', 'forks' => 'Include forks',
@@ -32,27 +32,27 @@ $back = $this->url->link(isset($error) ? 'Back to Sources' : 'Cancel', 'SourcesC
                     $value = match ($key) {
                         'project_id' => $boardName,
                         'window_days' => $value,
-                        'deny_prefixes' => $value === '' ? 'None' : $value,
-                        default => $value ? 'On' : 'Off',
+                        'deny_prefixes' => $value === '' ? t('None') : $value,
+                        default => $value ? t('On') : t('Off'),
                     };
                     ?>
-                    <li><?= $labels[$key] ?> · <?= $e($value) ?></li>
+                    <li><?= t($labels[$key]) ?> · <?= $e($value) ?></li>
                 <?php endforeach ?>
                 <?php foreach ($ownerChanges as $login => $label): ?>
-                    <li><?= $e($login) ?> · <?= $label ?></li>
+                    <li><?= $e($login) ?> · <?= t($label) ?></li>
                 <?php endforeach ?>
                 <?php foreach ($references as $login => $token): ?>
-                    <li><?= $e($login) ?> · Token <?= $e($token['status']) ?><?= $token['refStatus'] === null ? '' : ' · Vault '.$e($token['refStatus']) ?></li>
+                    <li><?= $e($login) ?> · <?= t('Token %s', t($token['status'])) ?><?= $token['refStatus'] === null ? '' : ' · '.t('Vault %s', t($token['refStatus'])) ?></li>
                 <?php endforeach ?>
                 <?php foreach ($repoChanges as $name => $mode): ?>
-                    <li><?= $e($name) ?> · <?= ucfirst($mode) ?></li>
+                    <li><?= $e($name) ?> · <?= t(ucfirst($mode)) ?></li>
                 <?php endforeach ?>
             </ul>
         <?php endif ?>
         <div class="gumshoe-overview">
             <?php foreach (['Added repos' => $added, 'Dropped repos' => $dropped] as $label => $items): ?>
                 <div class="panel">
-                    <h3><?= $label ?> (<?= count($items) ?>)</h3>
+                    <h3><?= t($label) ?> (<?= count($items) ?>)</h3>
                     <?php if ($items !== []): ?>
                         <ul>
                             <?php foreach ($items as $name): ?>
@@ -64,10 +64,10 @@ $back = $this->url->link(isset($error) ? 'Back to Sources' : 'Cancel', 'SourcesC
             <?php endforeach ?>
         </div>
         <?php if ($dropped !== []): ?>
-            <p>Dropped repos keep their history and open findings.</p>
+            <p><?= t('Dropped repos keep their history and open findings.') ?></p>
         <?php endif ?>
         <?php if ($changes['settings'] === [] && $changes['owners'] === [] && $changes['repos'] === []): ?>
-            <p>No pending changes. <?= $back ?></p>
+            <p><?= t('No pending changes.') ?> <?= $back ?></p>
         <?php else: ?>
             <form method="post" action="<?= $this->url->href('SourcesController', 'save', ['plugin' => 'Gumshoe']) ?>">
                 <?= $this->form->csrf() ?>
@@ -84,7 +84,7 @@ $back = $this->url->link(isset($error) ? 'Back to Sources' : 'Cancel', 'SourcesC
                     <input type="hidden" name="repos[<?= (int) $id ?>]" value="<?= $e($mode) ?>">
                 <?php endforeach ?>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-blue">Save</button>
+                    <button type="submit" class="btn btn-blue"><?= t('Save') ?></button>
                     <?= $back ?>
                 </div>
             </form>
