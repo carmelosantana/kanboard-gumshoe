@@ -34,6 +34,10 @@ class Plugin extends Base
         $this->route->addRoute('settings/gumshoe/repos/:repo_id', 'RepoController', 'show', 'Gumshoe');
         $this->hook->on('template:config:sidebar', ['template' => 'Gumshoe:config/sidebar']);
 
+        $this->hook->on('kit:modules', static fn (string $controller, ?string $plugin): array =>
+            $controller === 'SourcesController' && $plugin === 'Gumshoe' ? ['settings'] : []
+        );
+
         $this->hook->on('foreman:jobs', static function () use ($container): array {
             $jobs = (new Jobs($container['gumshoeScanner']))->descriptors();
             foreach ($jobs as &$job) {

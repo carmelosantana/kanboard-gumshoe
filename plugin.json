@@ -21,6 +21,7 @@
         },
         {
             "plugin": "Harbor",
+            "min_version": "2.3.0",
             "reason": "Suite design system the Gumshoe pages are styled with; core styles are used without it."
         }
     ]

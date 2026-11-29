@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Use Harbor 2.3.0’s indexed settings layout for Sources, with field descriptions and a single Save bar that opens the existing review.
+- Route template text through Kanboard’s translation helper.
+
 ## 1.0.0 — 2026-11-24
 
 First release.

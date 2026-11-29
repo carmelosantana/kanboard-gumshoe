@@ -203,7 +203,7 @@ final class SourcesControllerTest extends Base
         $this->request('index');
         self::assertSame(200, $this->status);
         foreach (['2 of 3 watched', '0 pinned', '0 excluded', 'missing', 'Show owners needing a token',
-            'Last run', 'Never', 'Next due', 'Waiting for Vault', '1 urgent', 'Quick settings', 'Scanning', 'Hourly', 'Findings board',
+            'Last run', 'Never', 'Next due', 'Waiting for Vault', '1 urgent', 'Scanning on', 'Hourly', 'Findings board',
             'Watch window', 'Include forks', 'Include archived', 'Deny prefixes', 'Watching', 'Not watching', 'Pinned',
             'Excluded', 'partial', 'inaccessible', 'no_lockfile', '1 private', '1 unqueryable',
             'Gumshoe needs Vault 1.1.0 with Server sharing on.', 'pushed 0d ago', 'idle '] as $label) {
