@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": ">=8.4",
-        "symfony/yaml": "7.4.23"
+        "symfony/yaml": "7.4.25"
     },
     "config": {
         "platform": { "php": "8.4.0" },
