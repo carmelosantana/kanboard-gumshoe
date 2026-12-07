@@ -54,9 +54,9 @@ final class BoardSyncTest extends Base
         $subtask = new class($this->container) extends SubtaskModel {
             public bool $interrupt = true;
 
-            public function create(array $values)
+            public function create(array $values, $updateTaskTimeTracking = true)
             {
-                $id = parent::create($values);
+                $id = parent::create($values, $updateTaskTimeTracking);
                 if ($this->interrupt && $id) {
                     $this->interrupt = false;
                     throw new RuntimeException('Subtask interrupted');
@@ -101,7 +101,7 @@ final class BoardSyncTest extends Base
     public function testFalseSubtaskCreateFails(): void
     {
         $this->container['subtaskModel'] = new class($this->container) extends SubtaskModel {
-            public function create(array $values)
+            public function create(array $values, $updateTaskTimeTracking = true)
             {
                 return false;
             }
