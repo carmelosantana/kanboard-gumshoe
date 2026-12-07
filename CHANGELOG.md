@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-07
+
+- Updated Symfony YAML from 7.4.23 to 7.4.25.
+- Updated test doubles for Kanboard 1.2.58 and added PHP 8.4, 8.5, and 8.6 CI coverage.
+
 ## 1.1.0 — 2026-11-30
 
 - Use Harbor 2.3.0’s indexed settings layout for Sources, with field descriptions and a single Save bar that opens the existing review.
