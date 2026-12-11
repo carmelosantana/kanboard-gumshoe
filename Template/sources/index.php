@@ -16,7 +16,8 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
                     <span data-slot="pill"><?= $count ?> <?= $e(t($status)) ?></span>
                 <?php endforeach ?>
                 <?php if ($tokens['ok'] < array_sum($tokens)): ?>
-                    <p><?= t('Show owners needing a token') ?></p>
+                    <details class="gumshoe-token-owners">
+                    <summary><?= t('Show owners needing a token') ?></summary>
                     <ul>
                         <?php foreach ($owners as $owner): ?>
                             <?php if ($owner['status'] !== 'ok'): ?>
@@ -24,6 +25,7 @@ $url = fn (string $action): string => $this->url->href('SourcesController', $act
                             <?php endif ?>
                         <?php endforeach ?>
                     </ul>
+                    </details>
                 <?php endif ?>
             </div>
             <div class="panel">

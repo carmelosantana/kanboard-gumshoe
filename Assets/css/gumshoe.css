@@ -5,8 +5,27 @@
     margin-block-end: .75rem;
 }
 
+.gumshoe-overview {
+    align-items: start;
+}
+
 .gumshoe-overview > .panel {
     margin: 0;
+}
+
+.gumshoe-token-owners {
+    margin-block-start: .5rem;
+}
+
+.gumshoe-token-owners > summary {
+    cursor: pointer;
+    font-size: .8125rem;
+    color: var(--muted-foreground, inherit);
+}
+
+.gumshoe-token-owners ul {
+    margin: .375rem 0 0;
+    padding-inline-start: 1.1rem;
 }
 
 .gumshoe-controls,
