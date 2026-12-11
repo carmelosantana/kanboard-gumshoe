@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — 2026-12-11
+
+- Removed a PHP 8.5 warning on the Sources page.
+- "Show owners needing a token" opens and closes its list.
+- Tiles no longer stretch to the tallest one.
+
 ## 1.1.1 — 2026-12-07
 
 - Updated Symfony YAML from 7.4.23 to 7.4.25.

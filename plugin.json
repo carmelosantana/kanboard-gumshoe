@@ -1,7 +1,7 @@
 {
     "name": "Gumshoe",
     "description": "Watch GitHub lockfiles for vulnerable dependencies and malware, and track findings in Kanboard.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "author": "Carmelo Santana",
     "license": "MIT",
     "homepage": "https://github.com/carmelosantana/kanboard-gumshoe",

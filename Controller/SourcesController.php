@@ -64,7 +64,9 @@ final class SourcesController extends BaseController
             $findings[$row['priority']] = (int) $row['total'];
         }
         $projects = $this->projectModel->getAll();
-        $project = array_column($projects, null, 'id')[$state['settings']['project_id']] ?? null;
+        // No findings board chosen yet: project_id is null, and a null array offset is deprecated in PHP 8.5.
+        $projectId = $state['settings']['project_id'] ?? null;
+        $project = $projectId === null ? null : (array_column($projects, null, 'id')[$projectId] ?? null);
         $warning = !empty($project['is_public']) ? self::PUBLIC_BOARD : null;
         $log = new RunLog($pdo);
         $last = $log->recent(1)[0] ?? null;
