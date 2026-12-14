@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 — 2026-12-14
+
+- Updated Symfony YAML from 7.4.25 to 7.4.26.
+
 ## 1.1.2 — 2026-12-11
 
 - Removed a PHP 8.5 warning on the Sources page.

@@ -14,8 +14,8 @@ class PluginTest extends TestCase
     {
         $plugin = new Plugin(new Container());
 
-        $this->assertSame('1.1.2', $this->manifest()['version']);
-        $this->assertSame('1.1.2', $plugin->getPluginVersion());
+        $this->assertSame('1.1.3', $this->manifest()['version']);
+        $this->assertSame('1.1.3', $plugin->getPluginVersion());
     }
 
     public function testDependencies(): void
