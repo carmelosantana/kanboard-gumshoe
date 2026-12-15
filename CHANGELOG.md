@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.3 — 2026-12-14
+## 1.1.3 — 2026-12-15
 
 - Updated Symfony YAML from 7.4.25 to 7.4.26.
 
