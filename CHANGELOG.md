@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — Unreleased
+## 1.2.0 — 2026-12-19
 
 - MCP tools for app admins through McpServer 0.7.0: read findings, repos and scan runs, start a scan, and pin repos.
 - Foreman's "Run now" button works for Gumshoe jobs. It was recorded as a failure before, as were runs started by a Foreman host.
