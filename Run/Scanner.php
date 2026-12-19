@@ -28,7 +28,7 @@ final readonly class Scanner
     /** Advance one job until it completes, backs off, or reaches the absolute Unix deadline. */
     public function tick(string $job, string $trigger, ?int $deadline = null): array
     {
-        if (!isset(Jobs::INTERVALS[$job]) || !in_array($trigger, ['cli', 'web', 'foreman', 'visit'], true)) {
+        if (!isset(Jobs::INTERVALS[$job]) || !in_array($trigger, ['cli', 'web', 'foreman', 'manual', 'visit'], true)) {
             throw new InvalidArgumentException('Unknown Gumshoe job or trigger.');
         }
 
