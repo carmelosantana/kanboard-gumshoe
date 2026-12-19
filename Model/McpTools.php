@@ -291,7 +291,8 @@ final class McpTools extends Base
 
     private function run(RunLog $log, array $run): array
     {
-        $error = strrchr('\\'.$run['exception_class'], '\\');
+        $counts = json_decode($run['counts'], true);
+        $error = strrchr('\\'.($run['exception_class'] ?? $counts['unexpected']['class'] ?? ''), '\\');
         return [
             'run_id' => (int) $run['id'],
             'job' => array_search($run['job'], self::JOBS, true),
@@ -305,7 +306,7 @@ final class McpTools extends Base
             'retry_at' => self::time($run['retry_at']),
             'counts' => $log->summary($run) ?: new stdClass(),
             'problems' => array_values(array_intersect(['project_unavailable', 'task_recovery_ambiguous'],
-                array_keys(json_decode($run['counts'], true)))),
+                array_keys($counts))),
             'error' => $error === '\\' ? null : substr($error, 1),
         ];
     }

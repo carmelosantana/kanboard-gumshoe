@@ -134,6 +134,7 @@ final class McpToolsTest extends Base
         }
     }
 
+    /** Catches a check so strict that it refuses the app admin too. */
     public function testAppAdminsMayCallEveryHandler(): void
     {
         $this->finding('lodash');
@@ -425,6 +426,10 @@ final class McpToolsTest extends Base
             'started_at' => '2023-11-14T22:13:20Z', 'finished_at' => '2023-11-14T22:14:20Z', 'retry_at' => '2023-11-14T22:15:20Z',
             'counts' => ['complete' => 3, 'failed_owners' => 2], 'problems' => ['project_unavailable'], 'error' => 'HttpFailure',
         ]], 'truncated' => false], $this->call('listRuns', ['run_id' => $first]));
+
+        // ScanSlice keeps the class of an unexpected failure in the counts until it gives up on the third.
+        $log->saveCounts($second, ['unexpected' => ['count' => 1, 'class' => 'PDOException']]);
+        self::assertSame('PDOException', $this->call('listRuns', ['run_id' => $second])['runs'][0]['error']);
 
         $newest = $this->call('listRuns', ['limit' => 1]);
         self::assertSame([$second, 'recheck', 'in_progress', null], [$newest['runs'][0]['run_id'], $newest['runs'][0]['job'],

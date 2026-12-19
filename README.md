@@ -83,4 +83,7 @@ Run the tests from the plugin checkout with `../testing/run-plugin-tests.sh Gums
 runs against Vault's real consumer API; set `GUMSHOE_REQUIRE_VAULT=1` to make it fail instead of skip when that API
 is missing.
 
+`Test/e2e/mcp.mjs` calls every MCP tool over HTTP on throwaway Kanboards with recorded answers, so it needs no GitHub
+token. Its first lines say how to run it.
+
 Gumshoe is licensed under the [MIT License](LICENSE).
