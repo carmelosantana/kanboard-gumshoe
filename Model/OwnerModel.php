@@ -8,9 +8,6 @@ final class OwnerModel
 {
     public function __construct(private readonly PDO $pdo)
     {
-        if ($pdo->query('SELECT 1 FROM gumshoe_owners WHERE watch_id = 1 LIMIT 1')->fetchColumn() === false) {
-            $this->seedDefaults();
-        }
     }
 
     public function all(): array
@@ -27,8 +24,12 @@ final class OwnerModel
         return is_string($ref) ? $ref : null;
     }
 
-    private function seedDefaults(): void
+    /** Give an empty watch its first owners. The Sources page does this; reads must not write. */
+    public function seedDefaults(): void
     {
+        if ($this->pdo->query('SELECT 1 FROM gumshoe_owners WHERE watch_id = 1 LIMIT 1')->fetchColumn() !== false) {
+            return;
+        }
         $sql = <<<'SQL'
             INSERT INTO gumshoe_owners (watch_id, login, kind)
             VALUES (1, 'carmelosantana', 'user'), (1, 'AgentCoqui', 'org'), (1, 'VCTRSio', 'org'),

@@ -430,16 +430,7 @@ final class BoardSync extends Base
         $ids = array_column($this->sql('SELECT alias FROM gumshoe_group_aliases WHERE group_id = ? ORDER BY alias',
             [$finding['group_id']])->fetchAll(PDO::FETCH_ASSOC), 'alias');
         array_unshift($ids, $finding['primary_id']);
-        $cache = new AdvisoryCache($this->db->getConnection());
-        $summary = '';
-        foreach (array_unique($ids) as $id) {
-            $body = $cache->get('osv', $id)['body'] ?? $cache->get('github-malware', $id)['body'] ?? [];
-            $text = $body['summary'] ?? $body['details'] ?? '';
-            if (is_string($text) && $text !== '') {
-                $summary = $text;
-                break;
-            }
-        }
+        $summary = (new AdvisoryCache($this->db->getConnection()))->summary($ids);
         $rows = $this->sql(
             'SELECT o.login, r.name, l.path, e.version, d.scope
              FROM gumshoe_exposures e JOIN gumshoe_lockfiles l ON l.id = e.lockfile_id AND l.repo_id = e.repo_id

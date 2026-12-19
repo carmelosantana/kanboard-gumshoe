@@ -21,6 +21,7 @@ what Gumshoe does not defend against.
 | GitHub API responses (repo lists, trees, blobs, pagination links) | Network input | Shape-checked; `Link` targets must stay on the same host and endpoint; repos not owned by the configured login are dropped |
 | Advisory text from OSV, GitHub advisories and CISA KEV | Third-party text that ends up in tasks | Ids are checked against a fixed grammar. Summaries are escaped as plain text inside the Markdown Gumshoe builds. Links are built only from validated ids to `nvd.nist.gov`, `github.com/advisories` and `osv.dev`. Records with unexpected fields or shapes fail the query instead of being stored half-read |
 | Admin input on the Sources page | Authenticated, but still form input | App-admin only on every route, POST with CSRF on every change, a settings revision check, and the target project must be private |
+| MCP tool arguments | An agent may have read hostile text | App-admin check in every handler, fixed choices and bounds, no URL, token or Vault reference argument. Agents may pin a repo or set it to auto, never exclude one or undo an exclusion |
 
 ## Token path
 

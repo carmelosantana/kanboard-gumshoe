@@ -14,7 +14,7 @@ final readonly class RunLog
 
     public function recent(int $limit = 50): array
     {
-        $limit = max(1, min(50, $limit));
+        $limit = max(1, min(51, $limit));
         return $this->rows('SELECT * FROM gumshoe_runs ORDER BY id DESC LIMIT '.$limit);
     }
 
@@ -26,6 +26,29 @@ final readonly class RunLog
     public function latest(string $job): ?array
     {
         return $this->rows('SELECT * FROM gumshoe_runs WHERE job = ? ORDER BY id DESC LIMIT 1', [$job])[0] ?? null;
+    }
+
+    public function find(int $id): ?array
+    {
+        return $this->rows('SELECT * FROM gumshoe_runs WHERE id = ?', [$id])[0] ?? null;
+    }
+
+    /** @return array<string, int> the counts worth showing, in the order the Run log shows them */
+    public function summary(array $run): array
+    {
+        $counts = json_decode($run['counts'], true);
+        $summary = [];
+        foreach (['complete', 'partial', 'inaccessible', 'out_of_watch', 'no_lockfile', 'coverage_gaps'] as $key) {
+            if (isset($counts[$key])) {
+                $summary[$key] = (int) $counts[$key];
+            }
+        }
+        foreach (['listed_owners', 'failed_owners'] as $key) {
+            if (isset($counts[$key]) && is_array($counts[$key])) {
+                $summary[$key] = count($counts[$key]);
+            }
+        }
+        return $summary;
     }
 
     public function start(string $job, string $trigger, string $phase, int $now): array

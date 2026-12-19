@@ -22,7 +22,9 @@ final readonly class Jobs
                 'plugin' => 'Gumshoe',
                 'interval' => $interval,
                 'budget' => self::BUDGET,
-                'run' => fn (int $deadline, string $trigger = 'foreman'): array => $this->scanner->tick($id, $trigger, $deadline),
+                'run' => fn (int $deadline, string $trigger = 'foreman'): array =>
+                    // Foreman hosts name triggers of their own, such as worker. All of them are Foreman here.
+                    $this->scanner->tick($id, in_array($trigger, Scanner::TRIGGERS, true) ? $trigger : 'foreman', $deadline),
             ];
         }
         return $jobs;

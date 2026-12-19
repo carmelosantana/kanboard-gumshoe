@@ -9,7 +9,7 @@ const VERSION = 1;
 function version_1(PDO $pdo): void
 {
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_settings (
+        CREATE TABLE IF NOT EXISTS gumshoe_settings (
             watch_id INTEGER NOT NULL PRIMARY KEY CHECK (watch_id = 1),
             window_days INTEGER NOT NULL DEFAULT 90,
             forks INTEGER NOT NULL DEFAULT 0,
@@ -21,10 +21,10 @@ function version_1(PDO $pdo): void
             revision INTEGER NOT NULL DEFAULT 0
         )
         SQL);
-    $pdo->exec('INSERT INTO gumshoe_settings (watch_id) VALUES (1)');
+    $pdo->exec('INSERT INTO gumshoe_settings (watch_id) VALUES (1) ON CONFLICT (watch_id) DO NOTHING');
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_owners (
+        CREATE TABLE IF NOT EXISTS gumshoe_owners (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             watch_id INTEGER NOT NULL DEFAULT 1,
             login VARCHAR(39) NOT NULL,
@@ -38,7 +38,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_repos (
+        CREATE TABLE IF NOT EXISTS gumshoe_repos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             owner_id INTEGER NOT NULL,
             name VARCHAR(100) NOT NULL,
@@ -60,7 +60,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_lockfiles (
+        CREATE TABLE IF NOT EXISTS gumshoe_lockfiles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             repo_id INTEGER NOT NULL,
             path_hash VARCHAR(64) NOT NULL,
@@ -75,7 +75,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_deps (
+        CREATE TABLE IF NOT EXISTS gumshoe_deps (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             lockfile_id INTEGER NOT NULL,
             ecosystem VARCHAR(32) NOT NULL,
@@ -90,7 +90,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_dep_changes (
+        CREATE TABLE IF NOT EXISTS gumshoe_dep_changes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             run_id INTEGER NOT NULL,
             repo_id INTEGER NOT NULL,
@@ -105,7 +105,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_groups (
+        CREATE TABLE IF NOT EXISTS gumshoe_groups (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             primary_id VARCHAR(255) NOT NULL,
             cvss_max DOUBLE PRECISION,
@@ -116,7 +116,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_group_aliases (
+        CREATE TABLE IF NOT EXISTS gumshoe_group_aliases (
             alias VARCHAR(255) NOT NULL UNIQUE,
             group_id INTEGER NOT NULL,
             FOREIGN KEY (group_id) REFERENCES gumshoe_groups (id)
@@ -124,7 +124,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_advisory_cache (
+        CREATE TABLE IF NOT EXISTS gumshoe_advisory_cache (
             source VARCHAR(16) NOT NULL,
             advisory_id VARCHAR(255) NOT NULL,
             modified VARCHAR(64),
@@ -135,7 +135,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_findings (
+        CREATE TABLE IF NOT EXISTS gumshoe_findings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             group_id INTEGER NOT NULL,
             ecosystem VARCHAR(32) NOT NULL,
@@ -156,7 +156,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_finding_repos (
+        CREATE TABLE IF NOT EXISTS gumshoe_finding_repos (
             finding_id INTEGER NOT NULL,
             repo_id INTEGER NOT NULL,
             subtask_id INTEGER,
@@ -167,7 +167,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_exposures (
+        CREATE TABLE IF NOT EXISTS gumshoe_exposures (
             finding_id INTEGER NOT NULL,
             repo_id INTEGER NOT NULL,
             lockfile_id INTEGER NOT NULL,
@@ -180,7 +180,7 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_pending (
+        CREATE TABLE IF NOT EXISTS gumshoe_pending (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             run_id INTEGER NOT NULL,
             query_type VARCHAR(16) NOT NULL,
@@ -196,17 +196,17 @@ function version_1(PDO $pdo): void
         SQL);
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_state (
+        CREATE TABLE IF NOT EXISTS gumshoe_state (
             name VARCHAR(32) NOT NULL PRIMARY KEY,
             holder VARCHAR(128),
             lease_until BIGINT NOT NULL DEFAULT 0,
             run_id INTEGER
         )
         SQL);
-    $pdo->exec("INSERT INTO gumshoe_state (name) VALUES ('writer')");
+    $pdo->exec("INSERT INTO gumshoe_state (name) VALUES ('writer') ON CONFLICT (name) DO NOTHING");
 
     $pdo->exec(<<<'SQL'
-        CREATE TABLE gumshoe_runs (
+        CREATE TABLE IF NOT EXISTS gumshoe_runs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             job VARCHAR(32) NOT NULL,
             "trigger" VARCHAR(16) NOT NULL,
@@ -221,8 +221,8 @@ function version_1(PDO $pdo): void
         )
         SQL);
 
-    $pdo->exec('CREATE INDEX gumshoe_deps_lockfile_id ON gumshoe_deps (lockfile_id)');
-    $pdo->exec('CREATE INDEX gumshoe_dep_changes_repo_id ON gumshoe_dep_changes (repo_id)');
-    $pdo->exec('CREATE INDEX gumshoe_finding_repos_repo_id ON gumshoe_finding_repos (repo_id)');
-    $pdo->exec('CREATE INDEX gumshoe_exposures_repo_id ON gumshoe_exposures (repo_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS gumshoe_deps_lockfile_id ON gumshoe_deps (lockfile_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS gumshoe_dep_changes_repo_id ON gumshoe_dep_changes (repo_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS gumshoe_finding_repos_repo_id ON gumshoe_finding_repos (repo_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS gumshoe_exposures_repo_id ON gumshoe_exposures (repo_id)');
 }

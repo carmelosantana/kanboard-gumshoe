@@ -52,6 +52,27 @@ final class ForemanHookTest extends Base
         self::assertSame('foreman', $log->latest('gumshoe.osv-recheck')['trigger']);
     }
 
+    /** Foreman's "Run now" button ticks with the trigger `manual`. Catches dropping `manual` from Scanner's accepted list. */
+    public function testForemanRunNowReachesTheScanner(): void
+    {
+        require_once __DIR__.'/../Schema/'.ucfirst(DB_DRIVER).'.php';
+        $pdo = $this->container['db']->getConnection();
+        version_1($pdo);
+        $pdo->exec("INSERT INTO gumshoe_owners (login, kind, token_ref) VALUES ('symfony', 'org', 'vault://17/token')");
+        $this->container['vaultSecrets'] = new FakeVaultSecrets(static fn () => SecretValue::of(bin2hex(random_bytes(20))));
+        $now = 1_800_000_000;
+        $this->container['gumshoeScanner'] = new Scanner($this->container, new FakeTransport(), 'https://example.com/', static fn (): int => $now);
+        (new Plugin($this->container))->initialize();
+        $jobs = [];
+        $this->container['hook']->merge('foreman:jobs', $jobs);
+
+        $this->assertResult('done', $jobs[1]['run']($now + 10, 'manual'));
+        self::assertSame('manual', (new RunLog($pdo))->latest('gumshoe.osv-recheck')['trigger']);
+        // A host such as Floorboard ticks with a trigger of its own.
+        $this->assertResult('done', $jobs[1]['run']($now + 10, 'worker'));
+        self::assertSame('foreman', (new RunLog($pdo))->latest('gumshoe.osv-recheck')['trigger']);
+    }
+
     private function assertResult(string $status, array $result): void
     {
         self::assertSame(['status', 'summary'], array_keys($result));
