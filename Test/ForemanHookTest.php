@@ -68,6 +68,9 @@ final class ForemanHookTest extends Base
 
         $this->assertResult('done', $jobs[1]['run']($now + 10, 'manual'));
         self::assertSame('manual', (new RunLog($pdo))->latest('gumshoe.osv-recheck')['trigger']);
+        // A host such as Floorboard ticks with a trigger of its own.
+        $this->assertResult('done', $jobs[1]['run']($now + 10, 'worker'));
+        self::assertSame('foreman', (new RunLog($pdo))->latest('gumshoe.osv-recheck')['trigger']);
     }
 
     private function assertResult(string $status, array $result): void

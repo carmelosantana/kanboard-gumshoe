@@ -428,7 +428,8 @@ final class McpToolsTest extends Base
         ]], 'truncated' => false], $this->call('listRuns', ['run_id' => $first]));
 
         // ScanSlice keeps the class of an unexpected failure in the counts until it gives up on the third.
-        $log->saveCounts($second, ['unexpected' => ['count' => 1, 'class' => 'PDOException']]);
+        // PHP names an anonymous class after its file, behind a NUL.
+        $log->saveCounts($second, ['unexpected' => ['count' => 1, 'class' => "PDOException@anonymous\0/srv/kanboard/Secret.php:7$0"]]);
         self::assertSame('PDOException', $this->call('listRuns', ['run_id' => $second])['runs'][0]['error']);
 
         $newest = $this->call('listRuns', ['limit' => 1]);
@@ -451,7 +452,8 @@ final class McpToolsTest extends Base
         $this->expose($id, self::SYMFONY, $url);
         $this->pdo->prepare('INSERT INTO gumshoe_deps (lockfile_id, ecosystem, name, version, scope, source, egress)
             VALUES (1, ?, ?, ?, ?, ?, ?)')->execute(['npm', self::TOKEN, $url, 'prod', 'https://registry.example/source', 'private']);
-        $this->change(self::SYMFONY, self::TOKEN, $url, "1.0\n".self::TOKEN);
+        // An email address as the user name: the password follows the second @ sign from the right.
+        $this->change(self::SYMFONY, self::TOKEN, 'git+https://bot@corp.example:hunter2@git.example/pkg.git', "1.0\n".self::TOKEN);
         (new AdvisoryCache($this->pdo))->put('osv', 'GHSA-'.self::TOKEN, ['summary' => 'Use '.self::TOKEN], null, 1);
         $this->pdo->exec("UPDATE gumshoe_repos SET head_sha = 'headsha', tree_sha = 'treesha'");
 

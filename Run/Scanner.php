@@ -11,6 +11,8 @@ use Pimple\Container;
 
 final readonly class Scanner
 {
+    public const TRIGGERS = ['cli', 'web', 'foreman', 'manual', 'visit'];
+
     private Closure $clock;
     private Closure $sleeper;
 
@@ -28,7 +30,7 @@ final readonly class Scanner
     /** Advance one job until it completes, backs off, or reaches the absolute Unix deadline. */
     public function tick(string $job, string $trigger, ?int $deadline = null): array
     {
-        if (!isset(Jobs::INTERVALS[$job]) || !in_array($trigger, ['cli', 'web', 'foreman', 'manual', 'visit'], true)) {
+        if (!isset(Jobs::INTERVALS[$job]) || !in_array($trigger, self::TRIGGERS, true)) {
             throw new InvalidArgumentException('Unknown Gumshoe job or trigger.');
         }
 

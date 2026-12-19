@@ -292,7 +292,9 @@ final class McpTools extends Base
     private function run(RunLog $log, array $run): array
     {
         $counts = json_decode($run['counts'], true);
-        $error = strrchr('\\'.($run['exception_class'] ?? $counts['unexpected']['class'] ?? ''), '\\');
+        // An anonymous class is named after its file, so the name ends at the @ sign.
+        $class = explode('@', $run['exception_class'] ?? $counts['unexpected']['class'] ?? '')[0];
+        $error = strrchr('\\'.$class, '\\');
         return [
             'run_id' => (int) $run['id'],
             'job' => array_search($run['job'], self::JOBS, true),
@@ -356,7 +358,7 @@ final class McpTools extends Base
     /** Text chosen by strangers, as one bounded line with tokens and URL credentials taken out. */
     private static function text(?string $text, int $length = 200): ?string
     {
-        return $text === null ? null : mb_substr(TaskText::label(preg_replace('~(://)[^/\s@]*@~', '$1', $text)), 0, $length);
+        return $text === null ? null : mb_substr(TaskText::label(preg_replace('~(://)[^/\s?#]*@~', '$1', $text)), 0, $length);
     }
 
     private static function time(int|string|null $time): ?string
