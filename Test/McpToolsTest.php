@@ -407,7 +407,7 @@ final class McpToolsTest extends Base
         self::assertNull($overview['next_due']);
         self::assertNull($overview['board']);
         $this->pdo->exec('UPDATE gumshoe_settings SET project_id = '.$this->board);
-        $this->pdo->exec('UPDATE projects SET is_public = 1 WHERE id = '.$this->board);
+        $this->container['projectModel']->enablePublicAccess($this->board);
         self::assertContains('board_public', $this->call('reportOverview')['blockers']);
     }
 
@@ -520,7 +520,7 @@ final class McpToolsTest extends Base
         }
         self::assertSame(['auto', 'exclude', 0], [$this->mode(self::CONSOLE), $this->mode(self::FLEX), $this->revision()]);
 
-        $this->pdo->exec('UPDATE projects SET is_public = 1 WHERE id = '.$this->board);
+        $this->container['projectModel']->enablePublicAccess($this->board);
         $this->assertRefused('findings board is public', 'setRepoModes', ['repos' => ['symfony/console'], 'mode' => 'pin']);
         self::assertSame(['auto', 0], [$this->mode(self::CONSOLE), $this->revision()]);
     }
