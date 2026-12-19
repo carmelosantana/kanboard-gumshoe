@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replaying installation now preserves watch settings and the writer lease.
+
 ## 1.1.3 — 2026-12-15
 
 - Updated Symfony YAML from 7.4.25 to 7.4.26.
