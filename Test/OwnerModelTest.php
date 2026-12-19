@@ -28,6 +28,8 @@ final class OwnerModelTest extends Base
         self::assertSame(0, (int) $settings['archived']);
 
         $owners = new OwnerModel($pdo);
+        self::assertSame([], $owners->all());
+        $owners->seedDefaults();
         $actual = [];
         foreach ($owners->all() as $owner) {
             $actual[$owner['login']] = [$owner['kind'], (int) $owner['enabled'], $owner['token_ref']];
@@ -43,6 +45,7 @@ final class OwnerModelTest extends Base
 
         $pdo->exec("UPDATE gumshoe_owners SET enabled = 0, token_ref = 'vault://17/token' WHERE login = 'AgentCoqui'");
         $owners = new OwnerModel($pdo);
+        $owners->seedDefaults();
         self::assertCount(6, $owners->all());
         self::assertSame('vault://17/token', $owners->tokenRef('agentcoqui'));
         self::assertSame(0, (int) array_column($owners->all(), null, 'login')['AgentCoqui']['enabled']);

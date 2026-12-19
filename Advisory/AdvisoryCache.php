@@ -25,6 +25,19 @@ final readonly class AdvisoryCache
         ];
     }
 
+    /** The first text stored for any of these advisory ids. Third-party text: escape or label it. */
+    public function summary(array $ids): string
+    {
+        foreach (array_unique($ids) as $id) {
+            $body = $this->get('osv', $id)['body'] ?? $this->get('github-malware', $id)['body'] ?? [];
+            $text = $body['summary'] ?? $body['details'] ?? '';
+            if (is_string($text) && $text !== '') {
+                return $text;
+            }
+        }
+        return '';
+    }
+
     public function put(string $source, string $id, array $body, ?string $modified, int $fetchedAt): void
     {
         $upsert = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'
