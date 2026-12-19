@@ -4,6 +4,7 @@ namespace Kanboard\Plugin\Gumshoe\Model;
 
 use InvalidArgumentException;
 use Kanboard\Core\Base;
+use Kanboard\Plugin\Gumshoe\Finding\TaskText;
 use Kanboard\Plugin\Gumshoe\Run\Jobs;
 use Kanboard\Plugin\Gumshoe\Run\RunLog;
 use Kanboard\Plugin\Gumshoe\Secrets\Redactor;
@@ -232,6 +233,49 @@ final class Sources extends Base
             $pdo->rollBack();
             throw $error;
         }
+    }
+
+    /**
+     * Set the mode of repos for an agent. One unknown or ambiguous name refuses the whole call, and so does a repo
+     * that a person excluded: only a person may bring that one back.
+     *
+     * @param list<string> $names
+     * @return array{changed: list<array>, added: list<string>, dropped: list<string>}
+     */
+    public function setModes(array $names, string $mode): array
+    {
+        for ($try = 1; $try <= 2; $try++) {
+            $state = $this->state();
+            $repos = $this->repos($state);
+            $found = $this->find($repos, $names);
+            if ($found['unknown'] !== []) {
+                self::refuse('Unknown or ambiguous repos, nothing changed: ', array_map(
+                    static fn (array $miss): string => $names[$miss['index']], $found['unknown']));
+            }
+            $changed = $excluded = [];
+            foreach (array_unique($found['ids']) as $id) {
+                $repo = $repos[$id];
+                if ($repo['mode'] === 'exclude') {
+                    $excluded[$id] = $repo['full_name'];
+                } elseif ($repo['mode'] !== $mode) {
+                    $changed[] = ['repo_id' => (int) $id, 'full_name' => $repo['full_name'], 'previous_mode' => $repo['mode'], 'mode' => $mode];
+                }
+            }
+            if ($excluded !== []) {
+                self::refuse('Excluded by a person: ', $excluded, '. Only a person can change these, in Settings, Gumshoe, Sources. Nothing changed.');
+            }
+            $changes = ['settings' => [], 'owners' => [], 'repos' => array_column($changed, 'mode', 'repo_id')];
+            if ($changed === [] || $this->persist($changes, (int) $state['settings']['revision'], $state['settings']['project_id'])) {
+                return compact('changed') + $this->watchDiff($state, $changes, time());
+            }
+        }
+        throw new InvalidArgumentException('Sources changed while saving, so nothing was set. Try again.');
+    }
+
+    private static function refuse(string $before, array $names, string $after = '.'): never
+    {
+        $names = array_map(static fn (string $name): string => mb_substr(TaskText::label($name), 0, 150), array_unique($names));
+        throw new InvalidArgumentException($before.implode(', ', $names).$after);
     }
 
     public function checkProject(?int $projectId, ?PDO $pdo = null): void

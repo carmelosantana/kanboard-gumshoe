@@ -14,8 +14,8 @@ class PluginTest extends TestCase
     {
         $plugin = new Plugin(new Container());
 
-        $this->assertSame('1.1.3', $this->manifest()['version']);
-        $this->assertSame('1.1.3', $plugin->getPluginVersion());
+        $this->assertSame('1.2.0', $this->manifest()['version']);
+        $this->assertSame('1.2.0', $plugin->getPluginVersion());
     }
 
     public function testDependencies(): void
@@ -28,8 +28,8 @@ class PluginTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/D', $vault['min_version']);
         $this->assertNotSame('', trim($vault['reason']));
 
-        $this->assertCount(2, $manifest['recommends']);
-        $this->assertSame(['Foreman', 'Harbor'], array_column($manifest['recommends'], 'plugin'));
+        $this->assertCount(3, $manifest['recommends']);
+        $this->assertSame(['Foreman', 'Harbor', 'McpServer'], array_column($manifest['recommends'], 'plugin'));
     }
 
     private function manifest(): array

@@ -14,7 +14,7 @@ final readonly class RunLog
 
     public function recent(int $limit = 50): array
     {
-        $limit = max(1, min(50, $limit));
+        $limit = max(1, min(51, $limit));
         return $this->rows('SELECT * FROM gumshoe_runs ORDER BY id DESC LIMIT '.$limit);
     }
 

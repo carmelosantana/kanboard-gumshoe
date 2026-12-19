@@ -49,6 +49,25 @@ Rotate each token before it expires; Sources marks it `expiring` 14 days ahead.
 - Run history is on **Settings → Gumshoe → Run log**; each repo has a page with its dependencies, changes and
   findings.
 
+## MCP tools
+
+With McpServer 0.7.0 or later, agents that use an app admin's token can call three tools on the admin endpoint
+(`/mcp/admin`). Gumshoe works the same without McpServer.
+
+| Tool | Actions | What it does |
+| --- | --- | --- |
+| `gumshoe_report` | `overview`, `findings`, `finding`, `repos`, `repo`, `runs` | Reads scan health, findings, repos and run history. Read-only tokens may use it. |
+| `gumshoe_scan` | `start` | Runs one slice of an `inventory` or `recheck` scan and returns the run to follow. |
+| `gumshoe_watch` | `set_mode` | Sets known repos to `pin` or `auto` and returns the previous modes. |
+
+- To dismiss a finding, close its task. The next scan records it.
+- Agents cannot exclude a repo or bring an excluded one back, because that would silence its alerts. Do it on
+  **Settings → Gumshoe → Sources**. Tokens, owners, the findings board, deny prefixes and the scan switches are
+  also set only there.
+- Package names, versions, lockfile paths and advisory text were written by strangers. The tools return them as short
+  plain text with GitHub tokens and URL credentials removed, but an agent must still treat them as untrusted.
+- The tools show private repo and package names to the agent's model, as the pages show them to an admin.
+
 ## Not in v1
 
 AI summaries, repos with manifests but no lockfile, `.github/workflows/actions.lock`, and Docker images. These show

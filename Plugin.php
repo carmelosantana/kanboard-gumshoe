@@ -5,6 +5,7 @@ namespace Kanboard\Plugin\Gumshoe;
 use Kanboard\Core\Plugin\Base;
 use Kanboard\Core\Security\Role;
 use Kanboard\Plugin\Gumshoe\Console\ScanCommand;
+use Kanboard\Plugin\Gumshoe\Model\McpTools;
 use Kanboard\Plugin\Gumshoe\Run\Jobs;
 use Kanboard\Plugin\Gumshoe\Run\Scanner;
 use Kanboard\Plugin\Gumshoe\Run\VisitTrigger;
@@ -63,6 +64,12 @@ class Plugin extends Base
         }
     }
 
+    /** Local handlers for mcp-tools.json. McpServer 0.7.0 calls this when it is installed. */
+    public function getMcpHandlers(): array
+    {
+        return (new McpTools($this->container))->handlers();
+    }
+
     public function getPluginName(): string
     {
         return 'Gumshoe';
@@ -80,7 +87,7 @@ class Plugin extends Base
 
     public function getPluginVersion(): string
     {
-        return '1.1.3';
+        return '1.2.0';
     }
 
     public function getPluginHomepage(): string
