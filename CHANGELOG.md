@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-20
+
+- Skip optional Vault integration tests when the installed Vault runtime is unavailable on older PHP versions.
+- No change to plugin behavior.
+
 ## 1.2.0 — 2026-12-19
 
 - MCP tools for app admins through McpServer 0.7.0: read findings, repos and scan runs, start a scan, and pin repos.
