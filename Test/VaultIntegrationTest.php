@@ -8,6 +8,7 @@ use Kanboard\Plugin\Gumshoe\Http\Request;
 use Kanboard\Plugin\Gumshoe\Http\Response;
 use Kanboard\Plugin\Gumshoe\Secrets\VaultTokenSource;
 use Kanboard\Plugin\Gumshoe\Test\Fakes\FakeTransport;
+use Kanboard\Plugin\Vault\Crypto\PostQuantumRuntime;
 use Kanboard\Plugin\Vault\Model\ServerSecrets;
 use Kanboard\Plugin\Vault\Secrets\ServiceSecrets;
 use Kanboard\Plugin\Vault\Test\Support\Fixtures;
@@ -81,6 +82,10 @@ final class VaultCheckout
     {
         if (!self::hasConsumerApi()) {
             return 'Vault consumer API (Secrets\ServiceSecrets, Model\ServerSecrets) is absent from '.(self::dir() ?? 'plugins/Vault');
+        }
+        // Vault 1.x runs on older PHP. Vault 2.x disables its services without X-Wing.
+        if (class_exists(PostQuantumRuntime::class) && !PostQuantumRuntime::available()) {
+            return 'The installed Vault requires PHP 8.6 with X-Wing support';
         }
         if (self::required() && !self::containsConsumerBranch()) {
             return 'Vault checkout ("'.self::branch().'") does not contain '.self::BRANCH;
